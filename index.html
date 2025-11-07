@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DFA Minimizer Tool</title>
+  <style>
+    body {
+      background-color: #fefae0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #faedcd;
+      padding: 40px 60px;
+      border-radius: 20px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      text-align: center;
+      width: 550px;
+    }
+    h1 { color: #333; }
+    label { font-weight: 600; text-align: left; display: block; margin-top: 10px; }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccd5ae;
+      background-color: #e9edc9;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 25px;
+      border: none;
+      border-radius: 10px;
+      background: #ccd5ae;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #e9edc9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧩 DFA Minimization Tool</h1>
+    <form method="POST" action="/minimize">
+      <label>States (comma separated):</label>
+      <input type="text" name="states" placeholder="e.g. A,B,C,D" required>
+
+      <label>Alphabet (comma separated):</label>
+      <input type="text" name="alphabet" placeholder="e.g. 0,1" required>
+
+      <label>Start State:</label>
+      <input type="text" name="start_state" placeholder="e.g. A" required>
+
+      <label>Final States:</label>
+      <input type="text" name="final_states" placeholder="e.g. C,D" required>
+
+      <label>Transitions (each as state,symbol,target):</label>
+      <textarea name="transitions" rows="6" placeholder="A,0,B
+A,1,C
+B,0,A
+B,1,D
+C,0,C
+C,1,D
+D,0,C
+D,1,D" required></textarea>
+
+      <button type="submit">✨ Minimize DFA</button>
+    </form>
+  </div>
+</body>
+</html>
+
+
+
+
+
+
+
+

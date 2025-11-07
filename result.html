@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DFA Minimization Result</title>
+  <style>
+    body {
+      background-color: #fefae0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #faedcd;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      width: 750px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    img {
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    h2, h3 { color: #333; }
+    .msg {
+      color: green;
+      font-weight: bold;
+      font-size: 20px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🧩 DFA Minimization Process</h2>
+
+    <h3>Original DFA:</h3>
+    <img src="data:image/png;base64,{{ original_image }}" alt="Original DFA">
+
+    <h3>Step-by-Step Refinement:</h3>
+    {% for step, img in step_images %}
+      <p><b>Step {{ loop.index }}:</b> {{ step }}</p>
+      <img src="data:image/png;base64,{{ img }}" alt="Step {{ loop.index }} Diagram">
+    {% endfor %}
+
+    {% if minimized_message %}
+      <p class="msg">{{ minimized_message }}</p>
+    {% endif %}
+
+    <h3>Final Minimized DFA:</h3>
+    <img src="data:image/png;base64,{{ minimized_image }}" alt="Minimized DFA">
+
+    <a href="/">← Back</a>
+  </div>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,93 @@
+from flask import Flask, render_template, request
+import networkx as nx
+import matplotlib.pyplot as plt
+import io
+import base64
+
+app = Flask(_name_)
+
+# ---------------- DFA Minimization Algorithm ----------------
+def partition_refinement(states, alphabet, start_state, final_states, transitions):
+    non_final = [s for s in states if s not in final_states]
+    partitions = [set(final_states), set(non_final)]
+
+    changed = True
+    while changed:
+        changed = False
+        new_partitions = []
+        for group in partitions:
+            grouped = {}
+            for state in group:
+                key = tuple(
+                    next((i for i, p in enumerate(partitions) if transitions.get((state, a)) in p), None)
+                    for a in alphabet
+                )
+                grouped.setdefault(key, set()).add(state)
+            new_partitions.extend(grouped.values())
+            if len(grouped) > 1:
+                changed = True
+        partitions = new_partitions
+    return partitions
+
+def build_minimized_dfa(partitions, transitions, start_state, final_states, alphabet):
+    new_states = [''.join(sorted(list(p))) for p in partitions]
+    new_start = ''.join(sorted([s for p in partitions if start_state in p][0]))
+    new_finals = [''.join(sorted(list(p))) for p in partitions if any(s in final_states for s in p)]
+    new_transitions = {}
+    for p in partitions:
+        rep = ''.join(sorted(list(p)))
+        for a in alphabet:
+            target = transitions.get((next(iter(p)), a))
+            if target:
+                target_group = [g for g in partitions if target in g][0]
+                new_transitions[(rep, a)] = ''.join(sorted(list(target_group)))
+    return new_states, new_start, new_finals, new_transitions
+
+def draw_dfa(transitions, start_state, final_states):
+    G = nx.DiGraph()
+    for (state, symbol), target in transitions.items():
+        G.add_edge(state, target, label=symbol)
+    pos = nx.spring_layout(G)
+    nx.draw(G, pos, with_labels=True, node_color='lightgreen', node_size=1500, font_size=10)
+    edge_labels = nx.get_edge_attributes(G, 'label')
+    nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels)
+    buffer = io.BytesIO()
+    plt.savefig(buffer, format='png')
+    buffer.seek(0)
+    data = base64.b64encode(buffer.getvalue()).decode()
+    plt.close()
+    return data
+
+# ---------------- Flask Routes ----------------
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/minimize', methods=['POST'])
+def minimize():
+    states = request.form['states'].split(',')
+    alphabet = request.form['alphabet'].split(',')
+    start_state = request.form['start_state']
+    final_states = request.form['final_states'].split(',')
+    
+    transitions = {}
+    for line in request.form['transitions'].splitlines():
+        s, a, t = line.strip().split(',')
+        transitions[(s, a)] = t
+
+    partitions = partition_refinement(states, alphabet, start_state, final_states, transitions)
+    new_states, new_start, new_finals, new_transitions = build_minimized_dfa(
+        partitions, transitions, start_state, final_states, alphabet
+    )
+    img_data = draw_dfa(new_transitions, new_start, new_finals)
+
+    return render_template('result.html',
+                           old_states=states,
+                           new_states=new_states,
+                           new_start=new_start,
+                           new_finals=new_finals,
+                           new_transitions=new_transitions,
+                           image_data=img_data)
+
+if _name_ == '_main_':
+    app.run(debug=True)
